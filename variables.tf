@@ -26,7 +26,7 @@ variable "region" {
 }
 
 variable "repo_prefix" {
-  description = "Repository prefix for resource naming (e.g., rag-research)"
+  description = "Repository prefix for resource naming (e.g., rag-research). Uses hyphens (GCP convention). NOTE: the module injects this value verbatim as the REPO_PREFIX container env var, so a dbt schema built from it would contain hyphens; see README 'REPO_PREFIX and PostgreSQL schema names'."
   type        = string
   default     = "rag-research"
 }

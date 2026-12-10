@@ -1,0 +1,7 @@
+# Example dbt/packages.yml — copy to your project's dbt/ directory as packages.yml.
+# Dockerfile.dbt runs `dbt deps` when ./dbt/packages.yml exists.
+packages:
+  - package: dbt-labs/dbt_utils   # testing macros, utility functions
+    version: [">=1.0.0", "<2.0.0"]
+  - package: dbt-labs/dbt_date    # date-handling macros
+    version: [">=0.8.0", "<1.0.0"]

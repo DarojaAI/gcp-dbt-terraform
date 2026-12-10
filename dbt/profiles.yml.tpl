@@ -17,7 +17,7 @@ rag_taxonomy:
       dbname: "{{ env_var('POSTGRES_DB', 'rag_taxonomy') }}"
       schema: "{{ env_var('REPO_PREFIX', '${repo_prefix}') }}_bronze"
       threads: 4
-      keepalives_idle: 0
+      keepalives_idle: 30
       connect_timeout: 10
 
     ci:
@@ -29,7 +29,7 @@ rag_taxonomy:
       dbname: "{{ env_var('POSTGRES_DB', 'rag_taxonomy') }}"
       schema: "{{ env_var('REPO_PREFIX', '${repo_prefix}') }}_bronze_ci"
       threads: 2
-      keepalives_idle: 0
+      keepalives_idle: 30
       connect_timeout: 30
 
     prod:
