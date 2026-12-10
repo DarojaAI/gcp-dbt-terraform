@@ -42,6 +42,42 @@ This module wires up:
 The Postgres password is **never** a Terraform variable — pass a Secret Manager
 reference and the job pulls it via `value_source.secret_key_ref` at runtime.
 
+## dbt configuration guidance
+
+### Connection keepalives
+
+`dbt/profiles.yml.tpl` sets `keepalives_idle: 30` on every target. With `0`
+(the libpq default, i.e. the OS setting) idle connections can hang for hours
+after a network drop and leak connections from Cloud Run jobs. 30 seconds is the
+recommended probe interval. See the
+[PostgreSQL docs](https://www.postgresql.org/docs/current/runtime-config-connection.html).
+
+### REPO_PREFIX and PostgreSQL schema names
+
+`repo_prefix` uses hyphens (e.g. `rag-research`), which suits GCP resource names
+but not unquoted PostgreSQL schema names (`rag_research`). The module sets the
+`REPO_PREFIX` container env var to `var.repo_prefix` **unchanged**, and
+`REPO_PREFIX` is a reserved key, so `dbt_env_vars` cannot override it. If your
+schemas need underscores, convert in dbt, for example in `profiles.yml` /
+`dbt_project.yml`:
+
+```yaml
+schema: "{{ env_var('REPO_PREFIX', 'rag') | replace('-', '_') }}_bronze"
+```
+
+### dbt packages
+
+See [`dbt/packages.yml.example`](./dbt/packages.yml.example) (dbt_utils, dbt_date,
+pinned ranges). `Dockerfile.dbt` runs `dbt deps` if `dbt/packages.yml` exists.
+
+### Custom environment variables (`dbt_env_vars`)
+
+`dbt_env_vars` (`map(string)`) passes plain, non-secret env vars to the container.
+Reserved keys (rejected by validation): `POSTGRES_*`, `REPO_PREFIX`, `DBT_TARGET`,
+`DBT_COMMAND`. Examples: `ENABLE_INCREMENTAL_MODELS = "true"`,
+`DBT_LOG_LEVEL = "debug"`. Do not put secrets here. See
+[with-env-vars](./examples/with-env-vars/).
+
 ## Examples
 
 | Example | Demonstrates |
